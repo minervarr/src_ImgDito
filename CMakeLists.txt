@@ -11,6 +11,16 @@ set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_POSITION_INDEPENDENT_CODE ON)
 
+# ---- Submodules (framework/archive_engine, third_party/libjpeg-turbo) must be checked out.
+foreach(_imgdito_sub framework/archive_engine/core third_party/libjpeg-turbo)
+  if(NOT EXISTS "${CMAKE_CURRENT_LIST_DIR}/${_imgdito_sub}/CMakeLists.txt")
+    message(FATAL_ERROR
+      "src_ImgDito: falta el submodulo '${_imgdito_sub}' (carpeta vacia o ausente).\n"
+      "Desde la raiz de src_ImgDito ejecuta: git submodule update --init --recursive")
+  endif()
+endforeach()
+unset(_imgdito_sub)
+
 include(cmake/TurboJpeg.cmake)   # before img_decode_kit
 
 add_subdirectory(${VK_CANVAS_DIR}/first_party/img_decode_kit/core
