@@ -2,7 +2,7 @@
 # imgDito is an Android app: the Arch package ships its APKs plus a one-command
 # installer for a phone connected by USB (needs "android-tools" for adb).
 #
-# Source is the local checkout (its own submodules; src_VkCanvasLbLaw and src_VulkanFontEngine are the sibling checkouts next to it), so it works before and after a push:
+# Source is the local checkout (its own submodules; src-vulkan-canvas-engine and src-vulkan-font-engine are the sibling checkouts next to it), so it works before and after a push:
 #   IMGDITO_SRC=/path/to/imgDito makepkg -f
 # Building the APKs needs the Android SDK/NDK (ANDROID_HOME or android/local.properties) and slangc.
 pkgname=imgdito

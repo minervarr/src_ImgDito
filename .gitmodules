@@ -1,6 +1,6 @@
 [submodule "framework/archive_engine"]
 	path = framework/archive_engine
-	url = https://github.com/minervarr/src_ArchiveEngine.git
+	url = https://github.com/minervarr/src-archive-engine.git
 [submodule "third_party/libjpeg-turbo"]
 	path = third_party/libjpeg-turbo
 	url = https://github.com/libjpeg-turbo/libjpeg-turbo.git

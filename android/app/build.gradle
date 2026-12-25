@@ -31,7 +31,7 @@ android {
     sourceSets {
         main {
             // The one Java file this app needs: AppShellActivity (IME hosting).
-            java.srcDirs += '../../../src_VkCanvasLbLaw/app_shell/platform/android/java'
+            java.srcDirs += '../../../src-vulkan-canvas-engine/app_shell/platform/android/java'
         }
     }
 
