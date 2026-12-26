@@ -1,0 +1,25 @@
+% SPDX-License-Identifier: AGPL-3.0-or-later
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}\usepackage{lmodern}\usepackage[margin=2.2cm]{geometry}\usepackage{enumitem}
+\newcommand{\code}[1]{\texttt{#1}}
+\title{src\_ImageEditor --- ESSENCE}\author{ImageEditor (imgDito)}\date{2026-12-26}
+\begin{document}\maketitle
+\section*{What the essential code is}
+imgDito: an image watermarker and PDF maker. Portable C++17, identical on every platform.
+\begin{itemize}[nosep]
+\item \code{core/} (\code{imgdito\_core}): image decode/encode, watermark rasterised with FreeType, composition, PDF writer, export pipeline. Here \code{core/} is a module name (UI-free logic, as opposed to \code{gui/}), not a wrapper around the repository.
+\item \code{gui/}: the shared user interface (screens, picker, export worker) written against the \code{vk\_canvas}/\code{app\_shell} \code{Host} seam; the same on desktop and phone. Its UI-free part (\code{picker\_model.cc}, \code{export\_worker.cc}) builds as \code{imgdito\_gui\_model}; the \code{vk\_canvas} screens build only inside a platform repository.
+\item \code{cmake/TurboJpeg.cmake}, \code{assets/fonts/Inter-SemiBold.ttf} (the bundled watermark font).
+\item \code{CMakeLists.txt} at the root configures standalone (targets \code{imgdito\_core}, \code{imgdito\_gui\_model}).
+\end{itemize}
+\section*{What is deliberately NOT inside, and why}
+Gradle, Java, the Android entry point (\code{src/main.cc}), manifest, shader compilation and signing: per platform, in \code{src\_android\_ImageEditor}. Tests and the Arch/APK packaging: \code{test\_ImageEditor}. Manuals and the decision log: \code{doc\_ImageEditor}. The old \code{android/} submodule (the platform repository nested in the essential one) was removed: the dependency now points upward.
+\section*{What each platform repository must provide}
+Entry point (\code{android\_main}/\code{main}), the build that adds \code{src\_ImageEditor} as a subdirectory, compiles the shaders, links \code{vk\_canvas\_engine}, \code{vk\_canvas\_text}, \code{vk\_canvas\_ui}, \code{app\_shell} and the host of the platform, and packages the font. Platform repository: \code{src\_android\_ImageEditor} (contains this repo as the submodule \code{src\_ImageEditor}).
+\section*{Libraries}
+Bundled as submodules (folder = upstream repository name): \code{third\_party/src\_ArchiveEngine} (only \code{arc\_fs}: storage layout), \code{third\_party/libjpeg-turbo} (JPEG, built by \code{ExternalProject}), \code{third\_party/freetype} (watermark glyphs; pinned to the same commit as \code{test\_VulkanFontEngine}; before 2026-12-26 it was borrowed from the font engine, which no longer ships it).
+
+Not bundled, expected as a sibling checkout (\code{-DVK\_CANVAS\_DIR=...}): \code{src\_VkCanvasLbLaw} for \code{img\_decode\_kit} (both its old \code{first\_party/img\_decode\_kit/core} and new \code{first\_party/img\_decode\_kit} layouts are accepted) and, in platform repositories, its \code{core}, \code{app\_shell} and shaders, plus \code{src\_VulkanFontEngine}. Decision: they are siblings, not submodules, until the VkCanvasLbLaw refactor finishes; then they should become submodules.
+\section*{How another application embeds it}
+\code{add\_subdirectory(src\_ImageEditor)} after defining \code{VK\_CANVAS\_DIR}; link \code{imgdito\_core}. Needs ZLIB and, to check out the bundled libraries, \code{git submodule update --init --recursive}.
+\end{document}

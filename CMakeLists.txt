@@ -1,46 +1,49 @@
 cmake_minimum_required(VERSION 3.22.1)
 project(imgdito LANGUAGES C CXX)
 
-# ---- Shared first-party libraries (T30): ONE checkout of each, next to the apps, never a per-app copy.
-# Override any of them with -DVK_CANVAS_DIR=... -DFONT_ENGINE_DIR=... -DVKC_DIR=...
+# ---- Sibling checkout of the shared first-party library (not bundled): src_VkCanvasLbLaw (img_decode_kit).
+# Override with -DVK_CANVAS_DIR=...
 get_filename_component(MINERVARR_ROOT "${CMAKE_CURRENT_LIST_DIR}/.." ABSOLUTE)
-set(VK_CANVAS_DIR   "${MINERVARR_ROOT}/src_VkCanvasLbLaw"   CACHE PATH "src_VkCanvasLbLaw checkout (sibling)")
-set(FONT_ENGINE_DIR "${MINERVARR_ROOT}/src_VulkanFontEngine" CACHE PATH "src_VulkanFontEngine checkout (sibling)")
-set(VKC_DIR         "${MINERVARR_ROOT}/src_VkCompute"         CACHE PATH "src_VkCompute checkout (sibling, optional)")
+set(VK_CANVAS_DIR "${MINERVARR_ROOT}/src_VkCanvasLbLaw" CACHE PATH "src_VkCanvasLbLaw checkout (sibling)")
 set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_POSITION_INDEPENDENT_CODE ON)
 
-# ---- Submodules (framework/archive_engine, third_party/libjpeg-turbo) must be checked out.
-foreach(_imgdito_sub framework/archive_engine/core third_party/libjpeg-turbo)
-  if(NOT EXISTS "${CMAKE_CURRENT_LIST_DIR}/${_imgdito_sub}/CMakeLists.txt")
+# ---- Bundled submodules (third_party/src_ArchiveEngine, libjpeg-turbo, freetype) must be checked out.
+foreach(_imgdito_sub src_ArchiveEngine libjpeg-turbo freetype)
+  if(NOT EXISTS "${CMAKE_CURRENT_LIST_DIR}/third_party/${_imgdito_sub}/CMakeLists.txt")
     message(FATAL_ERROR
-      "src_ImageEditor: falta el submodulo '${_imgdito_sub}' (carpeta vacia o ausente).\n"
-      "Desde la raiz de src_ImageEditor ejecuta: git submodule update --init --recursive")
+      "src_ImageEditor: missing submodule 'third_party/${_imgdito_sub}' (empty or absent folder).\n"
+      "From the root of src_ImageEditor run: git submodule update --init --recursive")
   endif()
 endforeach()
 unset(_imgdito_sub)
 
 include(cmake/TurboJpeg.cmake)   # before img_decode_kit
 
-add_subdirectory(${VK_CANVAS_DIR}/first_party/img_decode_kit/core
-                 ${CMAKE_BINARY_DIR}/img_decode_kit)
+# img_decode_kit: the library moves from first_party/img_decode_kit/core to first_party/img_decode_kit
+# (VkCanvasLbLaw refactor); accept both layouts.
+if(EXISTS "${VK_CANVAS_DIR}/first_party/img_decode_kit/core/CMakeLists.txt")
+  set(_imgdito_idk "${VK_CANVAS_DIR}/first_party/img_decode_kit/core")
+else()
+  set(_imgdito_idk "${VK_CANVAS_DIR}/first_party/img_decode_kit")
+endif()
+add_subdirectory(${_imgdito_idk} ${CMAKE_BINARY_DIR}/img_decode_kit)
 
 set(FT_DISABLE_PNG       ON CACHE BOOL "" FORCE)
 set(FT_DISABLE_HARFBUZZ  ON CACHE BOOL "" FORCE)
 set(FT_DISABLE_BROTLI    ON CACHE BOOL "" FORCE)
 set(FT_DISABLE_BZIP2     ON CACHE BOOL "" FORCE)
-add_subdirectory(${FONT_ENGINE_DIR}/third_party/freetype
-                 ${CMAKE_BINARY_DIR}/freetype)
+add_subdirectory(third_party/freetype ${CMAKE_BINARY_DIR}/freetype)
 
 find_package(ZLIB REQUIRED)
 
-# archive_engine: arc_fs only (arc_archive would download libarchive).
+# src_ArchiveEngine: arc_fs only (arc_archive would download libarchive).
 set(ARC_BUILD_ARCHIVE OFF CACHE BOOL "" FORCE)
 set(ARC_BUILD_NET     OFF CACHE BOOL "" FORCE)
 set(ARC_BUILD_TAG     OFF CACHE BOOL "" FORCE)
 set(ARC_BUILD_FS      ON  CACHE BOOL "" FORCE)
-add_subdirectory(framework/archive_engine/core ${CMAKE_BINARY_DIR}/archive_engine)
+add_subdirectory(third_party/src_ArchiveEngine ${CMAKE_BINARY_DIR}/archive_engine)
 
 add_subdirectory(core)
 

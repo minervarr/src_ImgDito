@@ -1,16 +1,7 @@
 .superpowers/
 build/
 build-rel/
-android/.gradle/
-android/app/build/
-android/build/
-android/app/.cxx/
-android/local.properties
 *.apk
-android/app/src/main/assets/
-android/app/.cxx/
-android/.kotlin/
-android/keystore.properties
 *.jks
 *.keystore
 
@@ -18,3 +9,5 @@ android/keystore.properties
 compile_commands.json
 .cache/
 .clangd
+__pycache__/
+*.pyc
