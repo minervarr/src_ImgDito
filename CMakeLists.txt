@@ -1,16 +1,15 @@
 cmake_minimum_required(VERSION 3.22.1)
 project(imgdito LANGUAGES C CXX)
 
-# ---- Sibling checkout of the shared first-party library (not bundled): src_VkCanvasLbLaw (img_decode_kit).
-# Override with -DVK_CANVAS_DIR=...
-get_filename_component(MINERVARR_ROOT "${CMAKE_CURRENT_LIST_DIR}/.." ABSOLUTE)
-set(VK_CANVAS_DIR "${MINERVARR_ROOT}/src_VkCanvasLbLaw" CACHE PATH "src_VkCanvasLbLaw checkout (sibling)")
+# ---- Bundled canvas engine (third_party/src_VkCanvasLbLaw, which bundles src_VulkanFontEngine).
+# Override with -DVK_CANVAS_DIR=... to use another checkout.
+set(VK_CANVAS_DIR "${CMAKE_CURRENT_LIST_DIR}/third_party/src_VkCanvasLbLaw" CACHE PATH "src_VkCanvasLbLaw checkout")
 set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_POSITION_INDEPENDENT_CODE ON)
 
 # ---- Bundled submodules (third_party/src_ArchiveEngine, libjpeg-turbo, freetype) must be checked out.
-foreach(_imgdito_sub src_ArchiveEngine libjpeg-turbo freetype)
+foreach(_imgdito_sub src_ArchiveEngine libjpeg-turbo freetype src_VkCanvasLbLaw)
   if(NOT EXISTS "${CMAKE_CURRENT_LIST_DIR}/third_party/${_imgdito_sub}/CMakeLists.txt")
     message(FATAL_ERROR
       "src_ImageEditor: missing submodule 'third_party/${_imgdito_sub}' (empty or absent folder).\n"
@@ -21,13 +20,8 @@ unset(_imgdito_sub)
 
 include(cmake/TurboJpeg.cmake)   # before img_decode_kit
 
-# img_decode_kit: the library moves from first_party/img_decode_kit/core to first_party/img_decode_kit
-# (VkCanvasLbLaw refactor); accept both layouts.
-if(EXISTS "${VK_CANVAS_DIR}/first_party/img_decode_kit/core/CMakeLists.txt")
-  set(_imgdito_idk "${VK_CANVAS_DIR}/first_party/img_decode_kit/core")
-else()
-  set(_imgdito_idk "${VK_CANVAS_DIR}/first_party/img_decode_kit")
-endif()
+# img_decode_kit lives at first_party/img_decode_kit of src_VkCanvasLbLaw.
+set(_imgdito_idk "${VK_CANVAS_DIR}/first_party/img_decode_kit")
 add_subdirectory(${_imgdito_idk} ${CMAKE_BINARY_DIR}/img_decode_kit)
 
 set(FT_DISABLE_PNG       ON CACHE BOOL "" FORCE)
